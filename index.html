@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#075e54"><meta name="description" content="Parroty — friendly English practice with Piko.">
+<link rel="manifest" href="./manifest.webmanifest"><title>Parroty — Learn English</title>
+<style>
+:root{--green:#075e54;--mint:#e6f4ef;--ink:#18332f;--muted:#71827e;--paper:#f5faf8;--white:#fff;--line:#dce9e4}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--green);color:white;padding:20px 18px 25px;border-radius:0 0 26px 26px}
+.top{display:flex;align-items:center;gap:12px;max-width:760px;margin:auto}.bird{width:44px;height:44px;border-radius:15px;background:#fff;color:var(--green);display:grid;place-items:center;font-size:25px}
+h1{font-size:23px;margin:0}header p{max-width:760px;margin:12px auto 0;color:#d6eee7}
+main{max-width:760px;margin:18px auto;padding:0 14px 40px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.stat,.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:0 3px 12px #174d3d0b}.stat b{display:block;font-size:20px;color:var(--green)}.stat span{font-size:12px;color:var(--muted)}
+.panel{margin:12px 0}.eyebrow{color:var(--green);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+h2{font-size:19px;margin:5px 0 12px}.muted{color:var(--muted);font-size:14px}.lesson{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line)}.lesson:first-of-type{border-top:0}.num{width:36px;height:36px;border-radius:12px;background:var(--mint);display:grid;place-items:center;font-weight:800;color:var(--green)}
+button{border:0;border-radius:12px;padding:12px 16px;background:var(--green);color:white;font-weight:700;font-size:15px;cursor:pointer}button.secondary{background:var(--mint);color:var(--green)}button:disabled{opacity:.5}
+input,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:13px;font:inherit;background:#fff;color:var(--ink)}textarea{min-height:90px;resize:vertical}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#answer{white-space:pre-wrap;line-height:1.55;background:var(--paper);border-radius:12px;padding:12px;margin-top:12px;min-height:44px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:15px}
+@media(min-width:600px){main{padding:0 20px}.panel{padding:20px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="bird">🦜</div><div><h1>Parroty</h1><div style="font-size:12px;color:#d6eee7">Your friendly English practice buddy</div></div></div><p>Learn a little every day. Practice, improve, and grow with Piko!</p></header>
+<main>
+<div class="stats"><div class="stat"><b id="streak">1 🔥</b><span>Daily streak</span></div><div class="stat"><b id="done">0/3</b><span>Today's lessons</span></div><div class="stat"><b id="points">0 XP</b><span>Your points</span></div></div>
+<section class="panel"><div class="eyebrow">Start learning</div><h2>Today's English practice</h2>
+<div class="lesson"><div class="num">1</div><div style="flex:1"><b>Everyday sentences</b><div class="muted">Learn useful daily English</div></div><button class="secondary" onclick="lesson(1)">Start</button></div>
+<div class="lesson"><div class="num">2</div><div style="flex:1"><b>Grammar mini lesson</b><div class="muted">Build correct sentences</div></div><button class="secondary" onclick="lesson(2)">Start</button></div>
+<div class="lesson"><div class="num">3</div><div style="flex:1"><b>Word practice</b><div class="muted">Grow your vocabulary</div></div><button class="secondary" onclick="lesson(3)">Start</button></div>
+<div id="lessonbox" class="muted" style="margin-top:10px"></div></section>
+<section class="panel"><div class="eyebrow">Ask Piko</div><h2>AI English Tutor 🦜</h2><p class="muted">Write a sentence or ask a question. Piko will help you in simple Roman Punjabi and English.</p>
+<textarea id="question" placeholder="Example: I goes to school every day."></textarea>
+<div class="actions"><button id="ask" onclick="askPiko()">Ask Piko</button><button class="secondary" onclick="document.getElementById('question').value=''">Clear</button></div>
+<div id="answer" aria-live="polite">Piko is ready to help you. 😊</div></section>
+<section class="panel"><div class="eyebrow">Quick challenge</div><h2>Choose the correct sentence</h2><p id="quizq">She ___ to school every day.</p>
+<div class="actions"><button class="secondary" onclick="check('go')">go</button><button class="secondary" onclick="check('goes')">goes</button><button class="secondary" onclick="check('going')">going</button></div><div id="quizresult" class="muted" style="margin-top:10px"></div></section>
+</main><footer>Parroty · Keep learning, one sentence at a time.</footer>
+<script>
+const PROXY='https://parroty-ai.jst908.workers.dev';
+const $=id=>document.getElementById(id);
+let completed=JSON.parse(localStorage.getItem('parroty_done')||'[]');
+let xp=Number(localStorage.getItem('parroty_xp')||0);
+function refresh(){ $('done').textContent=completed.length+'/3';$('points').textContent=xp+' XP';}
+function lesson(n){const data={1:'Try saying: “I am learning English.” It means: Main English sikh reha/rehi haan.',2:'Remember: He / She / It naal present simple verb vich aksar -s/-es lagda hai. Example: She works.',3:'Today’s words: improve = sudharna; practice = abhiyaas; confident = bharose naal.'};$('lessonbox').textContent=data[n];if(!completed.includes(n)){completed.push(n);xp+=10;localStorage.setItem('parroty_done',JSON.stringify(completed));localStorage.setItem('parroty_xp',xp);refresh();}}
+async function askPiko(){const q=$('question').value.trim();if(!q){$('answer').textContent='Please write a sentence or question first.';return;}const btn=$('ask');btn.disabled=true;btn.textContent='Piko is thinking…';$('answer').textContent='Piko is preparing your answer…';try{const r=await fetch(PROXY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:q}]}]})});if(!r.ok)throw new Error('Tutor service error ('+r.status+').');const raw=await r.text();let answer='';for(const line of raw.split('\n')){if(line.startsWith('data:')){const part=line.slice(5).trim();if(!part||part==='[DONE]')continue;try{const j=JSON.parse(part);answer+=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');}catch(e){}}}if(!answer){try{const j=JSON.parse(raw);answer=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');}catch(e){}}$('answer').textContent=answer||'Piko could not read the reply. Please try again.';}catch(e){$('answer').textContent='Piko is unavailable right now. Check your internet connection and try again.';}finally{btn.disabled=false;btn.textContent='Ask Piko';}}
+function check(v){$('quizresult').textContent=v==='goes'?'✅ Correct! “She goes” is right. +5 XP':'❌ Try again. She naal “goes” use hunda hai.';if(v==='goes'&&!sessionStorage.getItem('parroty_quiz')){xp+=5;localStorage.setItem('parroty_xp',xp);sessionStorage.setItem('parroty_quiz','1');refresh();}}
+refresh();
+if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+</script></body></html>
